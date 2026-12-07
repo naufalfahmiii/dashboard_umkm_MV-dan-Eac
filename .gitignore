@@ -1,0 +1,22 @@
+# Data UMKM dan hasil analisis (rahasia, jangan diunggah)
+*.xlsx
+*.xls
+*.csv
+*.umkm
+*.parquet
+hasil_tersimpan/
+
+# Lingkungan Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Rahasia Streamlit
+.streamlit/secrets.toml
+
+# Berkas sistem
+.DS_Store
+Thumbs.db
+desktop.ini

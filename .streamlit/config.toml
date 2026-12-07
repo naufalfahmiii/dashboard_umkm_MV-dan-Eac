@@ -1,0 +1,52 @@
+[server]
+maxUploadSize = 50
+maxMessageSize = 400
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#EEF2F7"
+textColor = "#111827"
+linkColor = "#2563EB"
+borderColor = "#E5E7EB"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+baseFontSize = 15
+font = "Jakarta, sans-serif"
+headingFont = "Jakarta, sans-serif"
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/fonts/plus-jakarta-sans-latin-400-normal.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/fonts/plus-jakarta-sans-latin-500-normal.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/fonts/plus-jakarta-sans-latin-600-normal.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/fonts/plus-jakarta-sans-latin-700-normal.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/fonts/plus-jakarta-sans-latin-800-normal.woff2"
+weight = 800
+
+[theme.sidebar]
+backgroundColor = "#E8F0FE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#334155"
+borderColor = "#D6E2FA"
