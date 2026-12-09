@@ -22,7 +22,8 @@ with st.container(border=True, key="kartu_2_1"):
     st.markdown("**:material/upload_file: Berkas data**")
     st.caption("Excel (.xlsx) atau CSV dengan kolom yang sama seperti data awal 2.000 baris. Kolom wajib: "
                + ", ".join(P.KOLOM_WAJIB) + ". Kolom IDENTITAS_UMKM (UMKM0001 dst.) boleh disertakan; bila tidak ada, "
-               "kode dibuat otomatis setelah duplikat dihapus.")
+               "kode dibuat otomatis setelah duplikat dihapus. Kolom KAB_KOTA boleh disertakan untuk menampilkan sebaran "
+               "wilayah pada Profil Klaster (tidak dipakai dalam pembentukan klaster).")
     berkas = st.file_uploader("Unggah berkas data", type=["xlsx", "csv"], label_visibility="collapsed")
     if berkas is not None:
         isi = berkas.getvalue()
@@ -97,8 +98,7 @@ with st.container(border=True, key="kartu_2_2"):
         st.markdown("**Tahap 1** · praproses, Skenario 1 (2 versi × 9 K × 3 algoritma), Skenario 2 MV, Skenario 3 EAC, "
                     "composite ranking dan analisis sensitivitas Skenario 4.")
         if a["h1"] is not None:
-            st.success(f"Selesai dalam {a['h1']['info']['durasi_tahap1']:.0f} detik"
-                       + (" · dimuat dari hasil tersimpan." if a.get("dari_disk") else "."), icon=":material/check_circle:")
+            st.success("Selesai" + (" · dimuat dari hasil tersimpan." if a.get("dari_disk") else "."), icon=":material/check_circle:")
         elif st.button("Jalankan Tahap 1 · Clustering & composite ranking", type="primary", icon=":material/play_arrow:",
                        disabled=bool(galat)):
             bar = st.progress(0.0, text="Memulai…")
@@ -119,8 +119,7 @@ with st.container(border=True, key="kartu_2_2"):
         if a["h1"] is None:
             st.caption("Tersedia setelah Tahap 1 selesai.")
         elif a["h2"] is not None:
-            st.success(f"Selesai dalam {a['h2']['durasi']:.0f} detik"
-                       + (" · dimuat dari hasil tersimpan." if a.get("dari_disk") else "."), icon=":material/check_circle:")
+            st.success("Selesai" + (" · dimuat dari hasil tersimpan." if a.get("dari_disk") else "."), icon=":material/check_circle:")
         else:
             jalankan_tahap2_ui("tahap2_data")
     st.caption("Jangan berpindah menu atau menutup halaman saat proses berjalan, karena proses akan terhenti dan harus diulang.")

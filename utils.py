@@ -383,6 +383,8 @@ def excel_hasil(h, s):
     info = P.info_profil(b, nomor(label_final(h)))
     lab["NAMA_PROFIL"] = lab.KLASTER_FINAL.map(lambda k: info[k]["nama"])
     lab["SKALA_USAHA"] = P.skala_data(b).values
+    if "KAB_KOTA" in b.columns:
+        lab.insert(2, "KAB_KOTA", b.KAB_KOTA.values)
     ct = pd.crosstab(lab.KLASTER_FINAL.map(lambda k: f"Klaster {k} · {info[k]['nama']}"), lab.SKALA_USAHA, margins=True, margins_name="Total")
     skala = ct.rename_axis("Klaster final").reset_index()
     ring = pd.DataFrame({"Item": ["Berkas", "UMKM dianalisis", "Versi data (Skenario 1)", "K optimal MV (Skenario 2)",
@@ -402,6 +404,9 @@ def excel_hasil(h, s):
               "S4 Mean rank K optimal": h["komposit"], "S4 Peringkat gabungan 18": h["gabungan"], "S4 Sensitivitas per K": h["sensitivitas"],
               "Profil klaster final": P.profil_ringkas(b, nomor(label_final(h))),
               "Skala usaha per klaster": skala, "Label klaster": lab}
+    sw = P.sebaran_wilayah(b, nomor(label_final(h)))
+    if sw is not None:
+        sheets["Sebaran wilayah"] = sw.rename(columns={k: f"Klaster {k} · {info[k]['nama']}" for k in info}).reset_index()
     if s is not None:
         sheets["S4 Stabilitas ARI"] = s["tabel"]
         sheets["S4 ARI per run"] = s["per_seed"]
@@ -492,9 +497,9 @@ def sidebar_status():
         h, s = a.get("h1"), a.get("h2")
         ok, tg = '<span class="dot" style="background:#16A34A"></span>', '<span class="dot" style="background:#F59E0B"></span>'
         baris = [f'<div class="row"><span>{ok if h is not None else tg}Tahap 1</span><b>'
-                 f'{"%.0f dtk" % h["info"]["durasi_tahap1"] if h is not None else "belum"}</b></div>',
+                 f'{"selesai" if h is not None else "belum"}</b></div>',
                  f'<div class="row"><span>{ok if s is not None else tg}Tahap 2 · ARI</span><b>'
-                 f'{"%.0f dtk" % s["durasi"] if s is not None else "belum"}</b></div>']
+                 f'{"selesai" if s is not None else "belum"}</b></div>']
         if h is not None:
             baris.insert(0, f'<div class="row"><span>UMKM</span><b>{angka(h["info"]["n_bersih"])}</b></div>')
             baris.append(f'<div class="row"><span>Terpilih</span><b>{h["pemenang"].replace("Majority Voting", "MV")} · K = {h["K_FINAL"]}</b></div>')

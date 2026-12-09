@@ -6,6 +6,7 @@ Tahap 2  jalankan_tahap2(h1)    : uji stabilitas ARI (N = 30 run) pada K optimal
 
 Seluruh fungsi, parameter, dan seed sama dengan notebook, sehingga data 2.000 baris menghasilkan angka yang sama
 dengan laporan dan proposal."""
+import re
 import time
 from itertools import combinations
 
@@ -37,7 +38,7 @@ LABEL = {"LAMA_USAHA": "Lama Usaha (tahun)", "JUMLAH_TENAGA_KERJA": "Jumlah Tena
          "PEMASARAN_ONLINE": "Pemasaran Online", "KESULITAN_USAHA": "Kesulitan Usaha", "NIB_STATUS": "NIB"}
 KOLOM_WAJIB = ["ID_BINAAN", "TAHUN_MULAI_USAHA", "JENIS_LAPANGAN_USAHA", "SERTIFIKASI", "JUMLAH_TENAGA_KERJA",
                "OMSET", "BIAYA_PRODUKSI", "GAJI_KARYAWAN", "PEMASARAN_ONLINE", "KESULITAN_USAHA", "NIB"]
-KOLOM_OPSIONAL = ["IDENTITAS_UMKM", "NAMA_USAHA"]          # boleh ada, boleh tidak
+KOLOM_OPSIONAL = ["IDENTITAS_UMKM", "NAMA_USAHA", "KAB_KOTA"]          # boleh ada, boleh tidak (tidak dipakai dalam pemodelan)
 KOLOM_ANGKA = ["TAHUN_MULAI_USAHA", "JUMLAH_TENAGA_KERJA", "OMSET", "BIAYA_PRODUKSI", "GAJI_KARYAWAN"]
 # Skala usaha menurut PP No. 7 Tahun 2021 (kriteria hasil penjualan tahunan); OMSET diperlakukan sebagai omset tahunan
 KRITERIA_SKALA = [("Usaha Mikro", 2e9), ("Usaha Kecil", 15e9), ("Usaha Menengah", 50e9)]
@@ -123,6 +124,26 @@ def ciri_khas(g):
     return "Digital"
 
 
+def nama_wilayah(v):
+    """Rapikan isian KAB_KOTA: buang kode wilayah di depan ("[07] MALANG" -> "MALANG"); kosong/"-" -> "TIDAK DIKETAHUI"."""
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return "TIDAK DIKETAHUI"
+    t = " ".join(re.sub(r"^\s*\[[^\]]*\]\s*", "", str(v)).split()).upper()
+    return t if t not in ("", "-", "NAN") else "TIDAK DIKETAHUI"
+
+
+def sebaran_wilayah(bersih, nomor):
+    """Tabulasi silang kabupaten/kota x klaster (jumlah UMKM), urut dari total terbanyak. Hanya untuk profiling."""
+    if "KAB_KOTA" not in bersih.columns:
+        return None
+    ct = pd.crosstab(bersih["KAB_KOTA"].values, np.asarray(nomor).astype(int))
+    ct.columns = [int(k) for k in ct.columns]
+    ct["Total"] = ct.sum(axis=1)
+    ct = ct.sort_values("Total", ascending=False, kind="mergesort")
+    ct.index.name = "Kabupaten/Kota"
+    return ct
+
+
 def info_profil(bersih, nomor):
     """Per nomor klaster: nama profil (Usaha + skala dominan + ciri khas), skala dominan, kemurnian skala, ciri khas."""
     b = bersih.assign(_K=np.asarray(nomor).astype(int), _S=skala_data(bersih).values)
@@ -158,6 +179,8 @@ def praproses(raw):
     for c in KOLOM_OPSIONAL:                      # ikut dibawa bila ada di berkas (tidak dipakai dalam pemodelan)
         if c in df.columns:
             d[c] = df[c]
+    if "KAB_KOTA" in d.columns:                   # "[07] MALANG" dan "[7] MALANG" -> "MALANG"
+        d["KAB_KOTA"] = d.KAB_KOTA.map(nama_wilayah)
     d["JENIS_LAPANGAN_USAHA"] = df.JENIS_LAPANGAN_USAHA
     if d.ID_BINAAN.notna().all():
         d["ID_BINAAN"] = d.ID_BINAAN.astype(int)
@@ -445,7 +468,7 @@ def jalankan_tahap1(raw, progres=None):
              komposit=komposit.reset_index().rename(columns={"index": "Metode"}), seri=seri, pemenang=pemenang,
              K_FINAL=K_FINAL, sensitivitas=sensitivitas, gabungan=gabungan, MDS2=E2, DATA=DATA)
     h["info"].update(durasi_tahap1=time.time() - t0)
-    lapor(1.0, f"Tahap 1 selesai dalam {time.time() - t0:.0f} detik")
+    lapor(1.0, "Tahap 1 selesai")
     return h
 
 
@@ -484,7 +507,7 @@ def jalankan_tahap2(h, progres=None):
             "per_seed": pd.DataFrame({"Run (seed)": list(range(N_RUN)),
                                       **{f"ARI vs hasil utama · {m}": per_seed[m] for m, _ in target}}),
             "pasangan": pasangan, "durasi": time.time() - t0}
-    lapor(1.0, f"Uji stabilitas selesai dalam {time.time() - t0:.0f} detik")
+    lapor(1.0, "Uji stabilitas selesai")
     return stab
 
 
