@@ -2,8 +2,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import pipeline as P
-from tema import kepala, kartu_mulai, alur, legenda, feed, WARNA_METODE
-from utils import hasil, stabilitas, aktif, angka, chips_status, ringkas_log, nomor, label_final, warna_klaster
+from tema import kepala, kartu_mulai, alur, legenda, WARNA_METODE
+from utils import hasil, stabilitas, angka, chips_status, nomor, label_final, warna_klaster
 
 h, s = hasil(), stabilitas()
 MV, EAC = "Majority Voting", "EAC"
@@ -13,7 +13,7 @@ LANGKAH = [("Unggah & praproses", "Duplikat, encoding, imputasi, log1p, Min-Max"
            ("Skenario 2", "Majority Voting K = 2–10 → K optimal MV"),
            ("Skenario 3", "EAC K = 2–10 → K optimal EAC"),
            ("Skenario 4 · ranking", "Mean rank MV vs EAC pada K optimal"),
-           ("Skenario 4 · sensitivitas", "Peringkat gabungan 18 hasil MV & EAC"),
+           ("Skenario 4 · sensitivitas", "Peringkat gabungan 18 hasil MV & EAC"),   
            ("Skenario 4 · stabilitas", f"ARI {P.N_RUN} run pada K optimal"),
            ("Profil & cek UMKM baru", "Interpretasi klaster metode terpilih")]
 
@@ -103,32 +103,21 @@ with kanan:
         st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
         legenda([(f"Klaster {k} · {inf[k]['nama']}", f"{n / len(no) * 100:.1f}%", w[str(k)]) for k, n in uk.items()])
 
-# ---------------------------------------------------------------- sensitivitas + log proses
-kiri, kanan = st.columns([2.1, 1])
-with kiri:
-    with st.container(border=True, key="kartu_1_4"):
-        st.markdown("**Analisis sensitivitas · rerata peringkat gabungan MV vs EAC per K**")
-        t = h["sensitivitas"]
-        xs = [f"K = {k}" for k in t.K]
-        fig = go.Figure([go.Bar(name=n, x=xs, y=t[f"Rerata {'MV' if n == MV else 'EAC'}"],
-                                marker=dict(color=WARNA_METODE[n], cornerradius=4)) for n in (MV, EAC)])
-        fig.update_layout(barmode="group", height=250, margin=dict(l=4, r=4, t=8, b=4), bargap=.35, bargroupgap=.1,
-                          legend=dict(orientation="h", x=1, xanchor="right", y=1.15), hovermode="x unified",
-                          yaxis=dict(rangemode="tozero", title=None))
-        st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
-        hit = t["Lebih baik"].value_counts()
-        atas = h["gabungan"].iloc[0]
-        st.caption(f"Lebih kecil lebih baik · urutan teratas dari 18 hasil: {atas.Skema} K = {int(atas.K)} (rerata {atas.Rerata:.2f}) · EAC unggul pada {hit.get('EAC', 0)} K, MV pada {hit.get(MV, 0)} K, seri {hit.get('seri', 0)} K, "
-                   f"partisi identik {hit.get('identik', 0)} K. Analisis ini pelengkap dan tidak mengubah keputusan.")
-with kanan:
-    with st.container(border=True, key="kartu_1_5"):
-        st.markdown('**Log proses** <span class="live" style="float:right"><span class="dot" style="background:#16A34A"></span>'
-                    'sesi ini</span>', unsafe_allow_html=True)
-        log = (aktif() or {}).get("log") or []
-        if log:
-            feed(ringkas_log(log))
-        else:
-            st.caption("Log tersedia setelah analisis dijalankan pada sesi ini.")
+# ---------------------------------------------------------------- sensitivitas
+with st.container(border=True, key="kartu_1_4"):
+    st.markdown("**Analisis sensitivitas · rerata peringkat gabungan MV vs EAC per K**")
+    t = h["sensitivitas"]
+    xs = [f"K = {k}" for k in t.K]
+    fig = go.Figure([go.Bar(name=n, x=xs, y=t[f"Rerata {'MV' if n == MV else 'EAC'}"],
+                            marker=dict(color=WARNA_METODE[n], cornerradius=4)) for n in (MV, EAC)])
+    fig.update_layout(barmode="group", height=250, margin=dict(l=4, r=4, t=8, b=4), bargap=.35, bargroupgap=.1,
+                      legend=dict(orientation="h", x=1, xanchor="right", y=1.15), hovermode="x unified",
+                      yaxis=dict(rangemode="tozero", title=None))
+    st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
+    hit = t["Lebih baik"].value_counts()
+    atas = h["gabungan"].iloc[0]
+    st.caption(f"Lebih kecil lebih baik · urutan teratas dari 18 hasil: {atas.Skema} K = {int(atas.K)} (rerata {atas.Rerata:.2f}) · EAC unggul pada {hit.get('EAC', 0)} K, MV pada {hit.get(MV, 0)} K, seri {hit.get('seri', 0)} K, "
+               f"partisi identik {hit.get('identik', 0)} K. Analisis ini pelengkap dan tidak mengubah keputusan.")
 
 c = st.columns(3)
 c[0].page_link("halaman/5_perbandingan.py", label="Detail Skenario 4", icon=":material/leaderboard:")
