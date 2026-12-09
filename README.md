@@ -13,6 +13,19 @@ Dashboard Streamlit yang **menjalankan langsung** seluruh skenario pengujian pro
    tiap metode, dan uji stabilitas ARI N = 30 run (P = 435 pasangan).
 6. **Profil klaster** metode terpilih dan **Cek UMKM Baru** (penempatan satu UMKM ke klaster terdekat).
 
+### Perubahan
+
+- **Beranda**: kartu log proses dihapus; analisis sensitivitas tampil selebar halaman.
+- **Status analisis** (panel samping dan menu Unggah & Jalankan) cukup menampilkan "selesai", tanpa lama proses.
+- **Skenario 2–3**: tabel "Evaluasi per K" (MV dan EAC) dihapus; peringkat K = 2–10 tetap ditampilkan.
+- **Profil Klaster**: boxplot variabel numerik dan boxplot omset tahunan dihapus. Tab *Karakteristik variabel* menampilkan
+  tabel median, rata-rata, min, dan max untuk variabel numerik (diagram batang tetap untuk variabel YA/TIDAK); tab
+  *Skala usaha* menampilkan komposisi skala usaha dan tabel omset per klaster.
+- **Sebaran wilayah**: tab baru di Profil Klaster bila berkas memuat kolom opsional **KAB_KOTA** (misalnya "[07] MALANG").
+  Kode wilayah di depan nama dibuang agar penulisan seragam. Kolom ini hanya untuk profiling dan tidak dipakai dalam
+  pembentukan klaster; unduhan Excel mendapat sheet "Sebaran wilayah".
+- **requirements.txt**: pustaka perhitungan dikunci ke versi yang sudah diuji menghasilkan angka yang sama dengan notebook.
+
 ### Perubahan v9 (dari v7)
 
 - **Nama profil klaster** dibentuk otomatis: Usaha + skala dominan (PP No. 7 Tahun 2021, dari omset tahunan mayoritas
@@ -22,14 +35,14 @@ Dashboard Streamlit yang **menjalankan langsung** seluruh skenario pengujian pro
 - Kolom **SKALA_USAHA** di data bersih (hanya untuk interpretasi, tidak dipakai dalam pemodelan); label omset menjadi
   "Omset Tahunan (Rp)".
 - Halaman Profil: kartu klaster dengan nama profil, skala dominan dan kemurniannya, serta usulan pembinaan awal per nama
-  profil; tab baru **Karakteristik variabel** (pilih satu variabel) dan **Skala usaha** (komposisi skala dan omset tahunan
-  dengan batas Rp2 M dan Rp15 M); tab MDS 2D berganti nama menjadi **Sebaran klaster**.
+  profil; tab baru **Karakteristik variabel** (pilih satu variabel) dan **Skala usaha**; tab MDS 2D berganti nama menjadi
+  **Sebaran klaster**.
 - Nama profil juga tampil di Beranda, Cek UMKM Baru, dan unduhan Excel (sheet baru "Skala usaha per klaster").
 - Hasil tersimpan (.umkm) dari v7 tetap bisa dimuat; skala usaha dihitung ulang otomatis.
 
 Semua fungsi, parameter, dan seed (42 untuk hasil utama, 0–29 untuk uji stabilitas) disalin dari notebook versi composite
 ranking. Pada data 2.000 baris, hasilnya identik dengan notebook: 1.368 UMKM, versi Dengan Normalisasi, K optimal MV = 4,
-K optimal EAC = 4, mean rank MV 1,67 vs EAC 1,33 → EAC (K = 4), ARI MV 0,9942 dan EAC 0,9962.
+K optimal EAC = 4, mean rank MV 1,67 vs EAC 1,33 → EAC (K = 4), ARI MV 0,9994 dan EAC 0,9997.
 
 ## Menjalankan
 
