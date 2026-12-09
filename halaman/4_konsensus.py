@@ -30,10 +30,6 @@ with tmv:
         tampil_peringkat_k(h["rank_mv"], h["K_MV"], "Peringkat K = 2–10 · Majority Voting")
     with c[1]:
         st.plotly_chart(grafik_mean_rank_k(h["rank_mv"], h["K_MV"], WARNA_METODE["Majority Voting"], "MV"), width="stretch", theme=None)
-    with st.expander("Evaluasi per K dan partisi acuan"):
-        st.dataframe(h["eval_mv"].round(4), width="stretch", hide_index=True)
-        st.dataframe(h["acuan_mv"].round(4), width="stretch", hide_index=True)
-        st.caption("Partisi acuan = base partition dengan ARI rata-rata tertinggi terhadap dua partisi lainnya.")
 with teac:
     st.markdown("Ketiga base partition diringkas menjadi **matriks co-association** (proporsi partisi yang menempatkan dua UMKM "
                 "dalam klaster yang sama), diubah menjadi jarak 1 − C, lalu dipotong menjadi K klaster dengan **AHC average linkage**.")
@@ -42,6 +38,4 @@ with teac:
         tampil_peringkat_k(h["rank_eac"], h["K_EAC"], "Peringkat K = 2–10 · EAC")
     with c[1]:
         st.plotly_chart(grafik_mean_rank_k(h["rank_eac"], h["K_EAC"], WARNA_METODE["EAC"], "EAC"), width="stretch", theme=None)
-    with st.expander("Evaluasi per K"):
-        st.dataframe(h["eval_eac"].round(4), width="stretch", hide_index=True)
 st.caption("SC dihitung langsung pada jarak Gower; DBI dan CHI dihitung pada proyeksi MDS 10 dimensi dari jarak Gower.")
