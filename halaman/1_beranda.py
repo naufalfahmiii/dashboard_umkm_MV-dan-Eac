@@ -29,8 +29,8 @@ if h is None:
     with st.container(border=True, key="kartu_1_1"):
         st.markdown("**Mulai di sini**")
         st.markdown("1. Buka menu **Unggah & Jalankan**, lalu unggah berkas data awal (Excel/CSV, format sama dengan data 2.000 baris).\n"
-                    "2. Klik **Tahap 1** (±1–1,5 menit untuk 2.000 baris): praproses, Skenario 1–3, dan composite ranking Skenario 4.\n"
-                    f"3. Klik **Tahap 2** (±1,5–2 menit): uji stabilitas ARI dengan N = {P.N_RUN} run.\n"
+                    "2. Klik **Tahap 1** : praproses, Skenario 1–3, dan composite ranking Skenario 4.\n"
+                    f"3. Klik **Tahap 2** : uji stabilitas ARI dengan N = {P.N_RUN} run.\n"
                     "4. Lihat hasil di menu Skenario 1–4, Profil Klaster, dan coba menu **Cek UMKM Baru**.")
         st.page_link("halaman/2_data.py", label="Buka menu Unggah & Jalankan", icon=":material/upload_file:")
     st.caption("Data tidak disimpan di server: hasil hanya ada selama aplikasi berjalan dan tidak dapat dilihat pengguna lain "
