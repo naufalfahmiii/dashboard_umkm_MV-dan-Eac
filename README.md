@@ -13,7 +13,22 @@ Dashboard Streamlit yang **menjalankan langsung** seluruh skenario pengujian pro
    tiap metode, dan uji stabilitas ARI N = 30 run (P = 435 pasangan).
 6. **Profil klaster** metode terpilih dan **Cek UMKM Baru** (penempatan satu UMKM ke klaster terdekat).
 
-### Perubahan
+### Perubahan (revisi usulan pembinaan)
+
+- **Usulan pembinaan** tidak lagi berupa daftar tetap per nama profil, tetapi disusun dari variabel pembeda klaster:
+  belum online (< 50%) → pelatihan pemasaran digital; belum ber-NIB (< 50%) → fasilitasi NIB; mayoritas menjawab YA
+  pada Kesulitan Usaha (> 50%) → pendampingan penanganan kendala usaha (diawali identifikasi jenis kendala); sudah
+  ber-NIB dan online → pengembangan usaha menuju skala berikutnya. Sertifikasi, permodalan, manajemen keuangan, dan
+  kemitraan tidak lagi diusulkan karena tidak didukung variabel pembeda pada data. Aturan sama dengan skripsi (4.6.3)
+  dan notebook.
+- **Kartu klaster** (Profil Klaster) disederhanakan: label persentase berbatang diganti kalimat "ciri utama" yang selalu
+  menyebut kondisi mayoritas anggota beserta jumlah UMKM-nya, misalnya "94,8% sudah memiliki NIB (272 dari 287 UMKM)"
+  atau "100% belum memiliki NIB", sehingga angka tidak terbaca terbalik. Skala dominan ditulis dengan batas omsetnya.
+  Menu **Cek UMKM Baru** memakai kalimat yang sama.
+- **Profil Klaster** hanya menampilkan metode terpilih (pilihan metode MV/EAC dihapus) agar profil yang dibaca
+  sama dengan model akhir pada skripsi.
+
+### Perubahan sebelumnya
 
 - **Beranda**: kartu log proses dihapus; analisis sensitivitas tampil selebar halaman.
 - **Status analisis** (panel samping dan menu Unggah & Jalankan) cukup menampilkan "selesai", tanpa lama proses.
