@@ -7,8 +7,8 @@ import streamlit as st
 import pipeline as P
 
 from tema import kepala
-from utils import (wajib_tahap1, nomor, label_final, warna_klaster, profil_biner, usulan_awal, nama_klaster, transform_isian, tempatkan,
-                   leave_one_out, rupiah, angka, LABEL, NUMERIK, BINER, tampil_aman, aktif)
+from utils import (wajib_tahap1, nomor, label_final, warna_klaster, profil_biner, usulan_awal, ciri_klaster, nama_klaster, transform_isian, tempatkan,
+                   leave_one_out, rupiah, angka, LABEL, NUMERIK, tampil_aman, aktif)
 
 h = wajib_tahap1()
 K = h["K_FINAL"]
@@ -52,12 +52,11 @@ if kirim:
     with c[0]:
         st.markdown(f"### Masuk **Klaster {k_hasil}**")
         st.markdown(f"#### {info[k_hasil]['nama']}")
-        st.markdown(f"Ukuran klaster: {(no == k_hasil).sum()} UMKM ({(no == k_hasil).mean() * 100:.1f}%) · skala dominan "
-                    f"{info[k_hasil]['skala']} ({info[k_hasil]['kemurnian']:.1f}% anggota)")
+        st.markdown(f"Ukuran klaster: {angka((no == k_hasil).sum())} UMKM ({angka((no == k_hasil).mean() * 100, 1)}% dari seluruh UMKM)")
         st.markdown(f"Skala usaha UMKM ini menurut omset tahunan (PP No. 7 Tahun 2021): **{P.skala_usaha(omset)}**")
-        for col in BINER:
-            st.markdown(f"- {LABEL[col]}: {pb.loc[k_hasil, LABEL[col] + ' (% YA)']:.1f}% anggota menjawab YA")
-        st.markdown("**Usulan pembinaan awal:**\n" + "\n".join(f"- {u}" for u in usulan_awal(info[k_hasil], pb.loc[k_hasil])))
+        st.markdown("**Ciri utama anggota klaster ini:**\n" + "\n".join(
+            f"- **{p}** {ket} ({angka(jml)} dari {angka((no == k_hasil).sum())} UMKM)" for p, ket, jml in ciri_klaster(info[k_hasil], pb.loc[k_hasil])))
+        st.markdown("**Usulan pembinaan awal klaster ini:**\n" + "\n".join(f"- {u}" for u in usulan_awal(info[k_hasil], pb.loc[k_hasil])))
         for w in warn:
             st.warning(w, icon=":material/warning:")
         if selisih < 0.02:
