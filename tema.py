@@ -119,6 +119,11 @@ font-size:.8rem;color:var(--ink2);font-weight:600;box-shadow:var(--shadow);white
 .kk .us{margin-top:10px;font-size:.77rem;color:#4B5563;background:#F9FAFB;border:1px solid #F1F5F9;border-radius:9px;padding:7px 9px}
 .kk .us b{color:var(--ink)}
 .kk .us ul{margin:3px 0 0 0;padding-left:16px}.kk .us li{margin:2px 0}
+.kk .pr{font-size:.76rem;color:#6B7280;margin:-6px 0 8px}
+.kk .cr{margin-top:4px;font-size:.8rem;color:#374151}.kk .cr>b{color:var(--ink);font-size:.77rem}
+.kk .cr ul{margin:4px 0 0 0;padding-left:16px}.kk .cr li{margin:5px 0;line-height:1.35}
+.kk .cr li b{color:var(--ink);font-weight:800}
+.kk .cr li small{display:block;font-size:.7rem;color:#6B7280}
 .kk .pf{font-size:1.02rem;font-weight:800;color:var(--ink);margin:8px 0 0;line-height:1.25}
 .kk .tg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
 .kk .tg span{font-size:.72rem;font-weight:600;border-radius:7px;padding:2px 8px;background:#F3F4F6;color:#374151}
@@ -221,20 +226,21 @@ def kartu_pemenang(komposit, pemenang):
     st.markdown(f'<div class="menang">{"".join(out)}</div>', unsafe_allow_html=True)
 
 
-def kartu_klaster(ukuran, total, pb, warna, info, usulan, label_biner):
-    """ukuran: Series klaster->n; pb: DataFrame % YA per klaster; warna: dict str(k)->hex;
-    info: dict klaster -> {nama, skala, kemurnian, ciri}; usulan: fungsi (info_k, pb_k) -> list teks."""
+def kartu_klaster(ukuran, total, warna, info, ciri, usulan):
+    """ukuran: Series klaster->n; warna: dict str(k)->hex; info: dict klaster -> {nama, ...};
+    ciri: fungsi k -> list (persen, keterangan, jumlah); usulan: fungsi k -> list teks."""
     out = []
     for k, n in ukuran.items():
         f = info[k]
-        bars = "".join(f'<div class="bar"><span>{escape(lbl)}</span><i><b style="width:{pb.loc[k, kol]:.1f}%"></b></i>'
-                       f'<em>{pb.loc[k, kol]:.1f}%</em></div>' for lbl, kol in label_biner)
-        us = "".join(f"<li>{escape(u)}</li>" for u in usulan(f, pb.loc[k]))
-        out.append(f'<div class="kk" style="--c:{warna[str(k)]}"><div class="h"><span class="nama"><i></i>Klaster {k}</span>'
-                   f'<span class="pct">{n / total * 100:.1f}%</span></div><div class="pf">{escape(f["nama"])}</div>'
-                   f'<div class="n">{f"{n:,}".replace(",", ".")}<small>UMKM</small></div>'
-                   f'<div class="tg"><span class="c" title="Skala dominan dan kemurnian skala">{escape(f["skala"])} · {f["kemurnian"]:.1f}% anggota</span></div>'
-                   f'{bars}<div class="us"><b>Usulan pembinaan awal:</b><ul>{us}</ul></div></div>')
+        rb = lambda v: f"{v:,}".replace(",", ".")
+        cr = "".join(f'<li><b>{escape(p)}</b> {escape(ket)}<small>{rb(jml)} dari {rb(n)} UMKM</small></li>' for p, ket, jml in ciri(k))
+        us = "".join(f"<li>{escape(x)}</li>" for x in usulan(k))
+        porsi = f"{n / total * 100:.1f}".replace(".", ",")
+        out.append(f'<div class="kk" style="--c:{warna[str(k)]}"><div class="h"><span class="nama"><i></i>Klaster {k}</span></div>'
+                   f'<div class="pf">{escape(f["nama"])}</div>'
+                   f'<div class="n">{f"{n:,}".replace(",", ".")}<small>UMKM</small></div><div class="pr">{porsi}% dari seluruh UMKM</div>'
+                   f'<div class="cr"><b>Ciri utama anggota klaster:</b><ul>{cr}</ul></div>'
+                   f'<div class="us"><b>Usulan pembinaan awal:</b><ul>{us}</ul></div></div>')
     st.markdown(f'<div class="klaster-grid">{"".join(out)}</div>', unsafe_allow_html=True)
 
 
