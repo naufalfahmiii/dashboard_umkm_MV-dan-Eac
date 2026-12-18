@@ -1,5 +1,4 @@
 from utils import chips_status
-import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -14,19 +13,10 @@ kepala("Profil Klaster", "Karakteristik tiap klaster, nama profil, skala usaha, 
 h = wajib_tahap1()
 b = h["data_bersih"]
 
-pilihan = [h["pemenang"]] + [m for m in P.METODE if m != h["pemenang"]]
-metode = st.segmented_control("Metode", pilihan, default=h["pemenang"],
-                              format_func=lambda m: f"{m} · K = {h['K_MV'] if m == 'Majority Voting' else h['K_EAC']}"
-                              + (" (terpilih)" if m == h["pemenang"] else ""))
-metode = metode or h["pemenang"]
+metode = h["pemenang"]
 K = h["K_MV"] if metode == "Majority Voting" else h["K_EAC"]
 no = nomor(label_metode(h, metode))
-if metode != h["pemenang"] and K == h["K_FINAL"]:
-    # samakan nomor klaster dengan metode terpilih (irisan anggota terbesar) agar mudah dibandingkan
-    ref = nomor(label_metode(h, h["pemenang"]))
-    ct = pd.crosstab(no, ref)
-    no = np.array([ct.loc[m].idxmax() for m in no])
-    st.caption(f"Nomor klaster {metode} diselaraskan dengan klaster {h['pemenang']} (irisan anggota terbesar).")
+st.info(f"Profil disusun dari metode terpilih, yaitu **{metode}** dengan **K = {K}**.", icon=":material/verified:")
 
 ukuran = pd.Series(no).value_counts().sort_index()
 info = P.info_profil(b, no)
