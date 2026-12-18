@@ -271,35 +271,53 @@ def profil_biner(bersih, no):
     return t
 
 
-USULAN = {   # usulan pembinaan awal per nama profil (sama dengan sheet 25 Excel ringkasan)
-    "Usaha Kecil Formal": ["Pendampingan penanganan kendala usaha (akses permodalan berskala lebih besar, efisiensi biaya produksi)",
-                           "Penguatan sertifikasi produk", "Perluasan pasar dan kemitraan menuju usaha menengah"],
-    "Usaha Mikro Digital": ["Fasilitasi pengurusan NIB secara massal (misalnya melalui OSS)", "Pendampingan penanganan kendala usaha",
-                            "Penguatan manajemen keuangan dan sertifikasi produk"],
-    "Usaha Kecil Lancar": ["Pengembangan usaha (bukan penanganan kendala)",
-                           "Fasilitasi NIB dan sertifikasi sebagai syarat akses pasar dan pembiayaan yang lebih luas",
-                           "Kemitraan dan perluasan pasar"],
-    "Usaha Mikro Konvensional": ["Pelatihan pemasaran digital dan pendampingan membuka toko online", "Fasilitasi NIB dan sertifikasi",
-                                 "Pendampingan kendala usaha serta akses permodalan usaha mikro"],
-}
-NAIK_KELAS = {"Usaha Mikro": "usaha kecil", "Usaha Kecil": "usaha menengah", "Usaha Menengah": "usaha besar"}
+NAIK_KELAS = {"Usaha Mikro": "kecil", "Usaha Kecil": "menengah", "Usaha Menengah": "besar"}
+KOL_PB = {c: LABEL[c] + " (% YA)" for c in BINER}
 
 
-def usulan_awal(info, pb=None):
-    """Usulan pembinaan awal dari nama profil (skala dominan + ciri khas). Untuk kombinasi di luar empat nama baku,
-    usulan disusun dari ciri khas dan pola biner. Perlu ditinjau dan divalidasi pakar."""
-    nama = info["nama"].split(" (")[0]
-    if nama in USULAN:
-        return USULAN[nama]
-    u = {"Formal": ["Penguatan sertifikasi produk", f"Perluasan pasar dan kemitraan menuju {NAIK_KELAS.get(info['skala'], 'skala lebih besar')}"],
-         "Konvensional": ["Pelatihan pemasaran digital dan pendampingan membuka toko online"],
-         "Lancar": ["Pengembangan usaha (bukan penanganan kendala)", "Kemitraan dan perluasan pasar"],
-         "Digital": ["Penguatan manajemen keuangan dan sertifikasi produk"]}[info["ciri"]]
-    if pb is not None:
-        if pb[LABEL["NIB_STATUS"] + " (% YA)"] < 50:
-            u.insert(0, "Fasilitasi pengurusan NIB")
-        if pb[LABEL["KESULITAN_USAHA"] + " (% YA)"] >= 50:
-            u.append("Pendampingan penanganan kendala usaha")
+def persen(p):
+    """94,8% · 7,0% · 100% (desimal koma; 0% dan 100% tanpa desimal)."""
+    return f"{angka(p, 0)}%" if p < 0.05 or p > 99.95 else f"{angka(p, 1)}%"
+
+
+# kalimat ciri utama: selalu menyebut kondisi MAYORITAS anggota, sehingga angka tidak perlu dibaca terbalik
+KALIMAT_BINER = {"NIB_STATUS": ("sudah memiliki NIB", "belum memiliki NIB"),
+                 "PEMASARAN_ONLINE": ("sudah memasarkan produk secara online", "belum memasarkan produk secara online"),
+                 "KESULITAN_USAHA": ("mengalami kesulitan usaha", "tidak mengalami kesulitan usaha")}
+
+
+def ciri_klaster(info, pb):
+    """Ciri utama klaster dalam bentuk kalimat: list (persen, keterangan, jumlah UMKM)."""
+    n, out = info["n"], []
+    for c in ["NIB_STATUS", "PEMASARAN_ONLINE", "KESULITAN_USAHA"]:
+        p = float(pb[KOL_PB[c]])
+        ya, tidak = KALIMAT_BINER[c]
+        p_show, teks = (p, ya) if p >= 50 else (100 - p, tidak)
+        out.append((persen(p_show), teks, int(round(p_show * n / 100))))
+    batas = {"Usaha Mikro": "omset s.d. Rp2 miliar", "Usaha Kecil": "omset > Rp2 miliar s.d. Rp15 miliar",
+             "Usaha Menengah": "omset > Rp15 miliar s.d. Rp50 miliar"}.get(info["skala"], "")
+    out.append((persen(info["kemurnian"]), f"tergolong {info['skala'].lower()}" + (f" ({batas})" if batas else ""),
+                int(round(info["kemurnian"] * n / 100))))
+    return out
+
+
+def usulan_awal(info, pb):
+    """Usulan pembinaan awal, sama dengan skripsi (4.6.3) dan notebook. Hanya memakai ciri yang membedakan klaster:
+      - mayoritas belum online (< 50%)            -> pelatihan pemasaran digital
+      - mayoritas belum ber-NIB (< 50%)           -> fasilitasi pengurusan NIB
+      - mayoritas mengalami kesulitan (> 50%)     -> pendampingan penanganan kendala usaha
+      - mayoritas sudah ber-NIB dan sudah online  -> pengembangan usaha menuju skala berikutnya
+    Sertifikasi dan lama usaha tidak dipakai karena nilainya relatif mirip antarklaster."""
+    nib, online, sulit = (float(pb[KOL_PB[c]]) for c in ["NIB_STATUS", "PEMASARAN_ONLINE", "KESULITAN_USAHA"])
+    u = []
+    if online < 50:
+        u.append("Pelatihan pemasaran digital dan pendampingan membuka toko online")
+    if nib < 50:
+        u.append("Fasilitasi pengurusan NIB (misalnya melalui OSS)")
+    if sulit > 50:
+        u.append("Pendampingan penanganan kendala usaha, diawali identifikasi jenis kendala")
+    if nib >= 50 and online >= 50:
+        u.append(f"Pengembangan usaha menuju skala {NAIK_KELAS.get(info['skala'], 'lebih besar')}")
     return u
 
 
