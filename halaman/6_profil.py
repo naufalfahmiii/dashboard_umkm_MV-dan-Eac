@@ -8,7 +8,7 @@ import streamlit as st
 import pipeline as P
 from tema import kepala, kartu_klaster
 from utils import (wajib_tahap1, nomor, warna_klaster, profil_biner, usulan_awal, nama_klaster, tampil_profil, angka, rupiah,
-                   label_metode, LABEL, BINER, NUMERIK, tampil_aman)
+                   label_metode, LABEL, BINER, NUMERIK, tampil_aman, ciri_klaster)
 
 kepala("Profil Klaster", "Karakteristik tiap klaster, nama profil, skala usaha, dan usulan pembinaan awal UMKM.", chips=chips_status())
 h = wajib_tahap1()
@@ -32,12 +32,12 @@ ukuran = pd.Series(no).value_counts().sort_index()
 info = P.info_profil(b, no)
 W = warna_klaster(int(no.max()))
 pb = profil_biner(b, no)
-kartu_klaster(ukuran, len(no), pb, W, info, usulan_awal,
-              [(LABEL[c], LABEL[c] + " (% YA)") for c in ["NIB_STATUS", "PEMASARAN_ONLINE", "KESULITAN_USAHA"]])
-st.caption("Nama profil = Usaha + skala dominan (PP No. 7 Tahun 2021, dari omset tahunan mayoritas anggota) + satu ciri khas yang "
-           "diperiksa berurutan: Formal (mayoritas ber-NIB) → Konvensional (mayoritas belum online) → Lancar (mayoritas tanpa "
-           "kesulitan usaha) → Digital (selain itu). Label skala menunjukkan skala dominan dan porsi anggota pada skala itu (kemurnian skala). Nama dan usulan bersifat awal "
-           "dan perlu ditinjau pakar.")
+kartu_klaster(ukuran, len(no), W, info, lambda k: ciri_klaster(info[k], pb.loc[k]), lambda k: usulan_awal(info[k], pb.loc[k]))
+st.caption("Setiap ciri menyebut kondisi yang dialami mayoritas anggota klaster beserta jumlah UMKM-nya. Skala usaha mengikuti omset "
+           "tahunan pada PP No. 7 Tahun 2021. Usulan pembinaan disusun dari ciri tersebut: belum online → pelatihan pemasaran digital; "
+           "belum memiliki NIB → fasilitasi NIB; mengalami kesulitan usaha → pendampingan kendala usaha (diawali identifikasi jenis "
+           "kendala karena data tidak mencatat jenisnya); sudah memiliki NIB dan sudah online → pengembangan usaha menuju skala "
+           "berikutnya. Usulan bersifat acuan awal; bentuk program tetap ditetapkan dinas.")
 
 d = b.assign(Klaster=no, SKALA=P.skala_data(b).values)
 kls = list(ukuran.index)
